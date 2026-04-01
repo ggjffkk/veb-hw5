@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Лабораторна робота №5</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+        .tab { padding: 10px 20px; cursor: pointer; background: #f8f9fa; border: 1px solid #ddd; border-bottom: none; margin-right: 5px; border-radius: 5px 5px 0 0; text-decoration: none; color: #333; }
+        .tab.active { background: #fff; font-weight: bold; border-bottom: 1px solid #fff; margin-bottom: -1px; }
+        .form-row { display: flex; gap: 20px; margin-bottom: 12px; }
+        .form-group { flex: 1; display: flex; flex-direction: column; }
+        .form-group label { font-size: 14px; margin-bottom: 5px; color: #555; }
+        .form-group input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .section-title { font-weight: bold; margin: 20px 0 10px; font-size: 15px; color: #444; }
+        button { background: #0056b3; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; margin-top: 15px; }
+        button:hover { background: #004494; }
+        .result-box { margin-top: 25px; padding: 20px; background: #e8f4fd; border-left: 4px solid #0056b3; border-radius: 4px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Практична робота №5 - Веб калькулятор ЕПС</h2>
+    
+    <div class="tabs">
+        <a href="#" class="tab {{if eq .Tab "task1"}}active{{end}}" onclick="switchTab('t1')">Завдання 1 (Надійність)</a>
+        <a href="#" class="tab {{if eq .Tab "task2"}}active{{end}}" onclick="switchTab('t2')">Завдання 2 (Збитки)</a>
+    </div>
+
+    <div id="t1" class="{{if ne .Tab "task1"}}hidden{{end}}">
+        <form action="/task1" method="POST">
+            <div class="section-title">Елегазовий вимикач 110 кВ</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω (відмов)</label><input type="number" step="any" name="w1" value="0.01"></div>
+                <div class="form-group"><label>t_B (відновлення)</label><input type="number" step="any" name="t1" value="30"></div>
+            </div>
+            <div class="section-title">ПЛ-110 кВ</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω</label><input type="number" step="any" name="w2" value="0.07"></div>
+                <div class="form-group"><label>t_B</label><input type="number" step="any" name="t2" value="10"></div>
+            </div>
+            <div class="section-title">Трансформатор 110/10 кВ</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω</label><input type="number" step="any" name="w3" value="0.015"></div>
+                <div class="form-group"><label>t_B</label><input type="number" step="any" name="t3" value="100"></div>
+            </div>
+            <div class="section-title">Ввідний вимикач 10 кВ</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω</label><input type="number" step="any" name="w4" value="0.02"></div>
+                <div class="form-group"><label>t_B</label><input type="number" step="any" name="t4" value="15"></div>
+            </div>
+            <div class="section-title">Збірні шини 10 кВ</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω</label><input type="number" step="any" name="w5" value="0.18"></div>
+                <div class="form-group"><label>t_B</label><input type="number" step="any" name="t5" value="2"></div>
+            </div>
+            <div class="section-title">Додаткові параметри</div>
+            <div class="form-row">
+                <div class="form-group"><label>k_p.max (плановий простій)</label><input type="number" step="any" name="kpMax" value="43"></div>
+                <div class="form-group"><label>ω секц. вимикача</label><input type="number" step="any" name="wSection" value="0.02"></div>
+            </div>
+            <button type="submit">Розрахувати надійність</button>
+        </form>
+
+        {{if .Res1}}
+        <div class="result-box">
+            <p><b>Одноколова система:</b></p>
+            <p>ω_oc: {{printf "%.4f" .Res1.WOc}} рік⁻¹</p>
+            <p>t_B.oc: {{printf "%.2f" .Res1.TBoc}} год.</p>
+            <p>k_a.oc: {{printf "%e" .Res1.KaOc}}</p>
+            <p>k_p.oc: {{printf "%e" .Res1.KpOc}}</p>
+            <hr>
+            <p><b>Двоколова система:</b></p>
+            <p>ω_dk: {{printf "%e" .Res1.WDk}} рік⁻¹</p>
+            <p>ω_ds: {{printf "%.4f" .Res1.WDs}} рік⁻¹</p>
+        </div>
+        {{end}}
+    </div>
+
+    <div id="t2" class="{{if ne .Tab "task2"}}hidden{{end}}">
+        <form action="/task2" method="POST">
+            <div class="section-title">Параметри трансформатора</div>
+            <div class="form-row">
+                <div class="form-group"><label>ω (відмов)</label><input type="number" step="any" name="omega" value="0.01"></div>
+                <div class="form-group"><label>t_B (відновлення в роках)</label><input type="number" step="any" name="tB" value="0.045"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>P_м (навантаження, кВт)</label><input type="number" step="any" name="pm" value="5120"></div>
+                <div class="form-group"><label>T_м (час максимуму, год)</label><input type="number" step="any" name="tm" value="6451"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>k_p (простій)</label><input type="number" step="any" name="kp" value="0.004"></div>
+            </div>
+            <div class="section-title">Питомі збитки (грн/кВт·год)</div>
+            <div class="form-row">
+                <div class="form-group"><label>Аварійні (З_а)</label><input type="number" step="any" name="zA" value="23.6"></div>
+                <div class="form-group"><label>Планові (З_п)</label><input type="number" step="any" name="zP" value="17.6"></div>
+            </div>
+            <button type="submit">Розрахувати збитки</button>
+        </form>
+
+        {{if .Res2}}
+        <div class="result-box">
+            <p>Мат. сподівання аварійного недовідпущення: <b>{{printf "%.1f" .Res2.MwA}}</b> кВт·год</p>
+            <p>Мат. сподівання планового недовідпущення: <b>{{printf "%.1f" .Res2.MwP}}</b> кВт·год</p>
+            <p>Математичне сподівання збитків: <b>{{printf "%.2f" .Res2.TotalZ}}</b> грн.</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.getElementById('t1').classList.add('hidden');
+        document.getElementById('t2').classList.add('hidden');
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.remove('hidden');
+        event.target.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
